@@ -5,7 +5,7 @@ description: 'Клієнти йдуть, поки ви не відповіли �
 date: 2026-12-11
 # cover: /images/blog/avtovidpovidi-v-dyrekt-instagram.webp
 # coverAlt: 'Що зображено на обкладинці'
-draft: true
+draft: false
 heroChat:
   name: 'Бот першої лінії'
   status: 'приклад переписки'
