@@ -1,50 +1,29 @@
 ---
 /**
- * Калькулятор окупності бота. Рахує одразу при зміні чисел, без кнопки.
- * Гроші за місяць = повідомлення на день × 30 × частка без швидкої
- * відповіді × частка, що купує × середній чек.
- * Окупність у тижнях = вартість бота ÷ (гроші за місяць ÷ 30 × 7).
+ * Калькулятор окупності: скільки грошей іде повз за місяць і за скільки
+ * тижнів окупиться бот чи сайт. Рахує одразу при зміні чисел, без кнопки.
+ * Поля, формула, ціна й тексти — у src/data/roi.ts.
  * Початковий результат рахується ще під час збірки, тож без JS блок
  * теж показує правильні числа для значень за замовчуванням.
  */
 import { CTA } from '../data/site';
+import type { RoiConfig } from '../data/roi';
 
 interface Props {
-  /** Орієнтовна вартість бота, грн. Показується текстом, від неї рахується окупність */
-  botPrice?: number;
+  config: RoiConfig;
+  /** Фон секції: кремовий, якщо сусідня секція вище теж світла (paper) */
+  tone?: 'paper' | 'cream';
 }
 
-const { botPrice = 20000 } = Astro.props;
+const { config, tone = 'paper' } = Astro.props;
+const { product, price, perMonth, fields } = config;
+const Product = product[0].toUpperCase() + product.slice(1);
 
-const FIELDS = [
-  {
-    id: 'messages',
-    label: 'Скільки повідомлень вам пишуть за день',
-    hint: 'У директ і месенджери разом',
-    min: 1, max: 200, step: 1, value: 20, unit: '',
-  },
-  {
-    id: 'missed',
-    label: 'Скільки з них лишаються без швидкої відповіді',
-    hint: 'Ви відповідаєте пізно: увечері, наступного дня або взагалі ні',
-    min: 0, max: 100, step: 1, value: 30, unit: '%',
-  },
-  {
-    id: 'conversion',
-    label: 'Скільки з тих, кому ви відповіли вчасно, записуються або купують',
-    hint: 'З десяти людей, яким ви відповіли одразу',
-    min: 0, max: 100, step: 1, value: 20, unit: '%',
-  },
-  {
-    id: 'check',
-    label: 'Середній чек',
-    hint: 'Скільки в середньому платить одна людина',
-    min: 100, max: 10000, step: 50, value: 800, unit: 'грн',
-  },
-] as const;
-
-const v = Object.fromEntries(FIELDS.map((f) => [f.id, f.value])) as Record<string, number>;
-const monthly = Math.round(v.messages * 30 * (v.missed / 100) * (v.conversion / 100) * v.check);
+const factor = (f: (typeof fields)[number]) => (f.unit === '%' ? f.value / 100 : f.value);
+/* Фіксовані значення входять у множник одразу, скрипт множить його
+   тільки на поля, які людина вводить */
+const base = fields.filter((f) => f.fixed).reduce((acc, f) => acc * factor(f), perMonth);
+const monthly = Math.round(fields.filter((f) => !f.fixed).reduce((acc, f) => acc * factor(f), base));
 
 /* Та сама логіка, що і в скрипті нижче, для першого показу */
 const fmt = new Intl.NumberFormat('uk-UA');
@@ -54,27 +33,36 @@ const weeksWord = (n: number) => {
   if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'тижні';
   return 'тижнів';
 };
-const paybackText = (price: number, month: number) => {
-  if (month <= 0) return 'З такими числами повз вас нічого не йде, і бот не окупиться.';
+const paybackText = (month: number) => {
+  if (month <= 0) return `З такими числами повз вас нічого не йде, і ${product} не окупиться.`;
   const weeks = price / (month / 30 * 7);
-  if (weeks <= 1) return 'Бот окупиться менше ніж за тиждень.';
-  if (weeks > 52) return 'Бот окупиться більше ніж за рік.';
+  if (weeks <= 1) return `${Product} окупиться менше ніж за тиждень.`;
+  if (weeks > 52) return `${Product} окупиться більше ніж за рік.`;
   const w = Math.ceil(weeks);
-  return `Бот окупиться приблизно за ${w} ${weeksWord(w)}.`;
+  return `${Product} окупиться приблизно за ${w} ${weeksWord(w)}.`;
 };
 ---
 
-<section class="section section--paper roi" id="okupnist" aria-labelledby="roi-title">
+<section
+  class:list={['section roi', tone === 'cream' ? 'section--cream' : 'section--paper']}
+  id="okupnist"
+  aria-labelledby="roi-title"
+  data-roi-product={product}
+  data-roi-price={price}
+  data-roi-per-month={base}
+>
   <div class="container">
-    <h2 id="roi-title" class="reveal">Скільки грошей іде повз, <span class="accent">поки ви не відповіли</span></h2>
-    <p class="lead roi__lead reveal">
-      Поставте свої числа. Калькулятор порахує, скільки клієнтів ви втрачаєте
-      за місяць через пізні відповіді і за скільки бот це поверне.
-    </p>
+    <h2 id="roi-title" class="reveal">{config.title} <span class="accent">{config.titleAccent}</span></h2>
+    <p class="lead roi__lead reveal">{config.lead}</p>
 
     <div class="roi__grid">
-      <form class="roi__form" data-roi novalidate onsubmit="return false">
-        {FIELDS.map((f) => (
+      <form class="roi__form" novalidate onsubmit="return false">
+        {fields.map((f) => f.fixed ? (
+          <p class="roi__fixed">
+            <span class="roi__fixed-value">≈&nbsp;{f.value}{f.unit}</span>
+            <span class="roi__fixed-note">{f.note}</span>
+          </p>
+        ) : (
           <div class="roi__field">
             <div class="roi__head">
               <label class="roi__label" for={`roi-${f.id}`}>{f.label}</label>
@@ -90,6 +78,7 @@ const paybackText = (price: number, month: number) => {
                   step={f.step}
                   value={f.value}
                   data-roi-input={f.id}
+                  data-roi-percent={f.unit === '%' ? '' : undefined}
                 />
                 {/* Порожня одиниця теж займає місце, щоб поля стояли в одну колонку */}
                 <span class="roi__unit" aria-hidden={f.unit ? undefined : 'true'}>{f.unit}</span>
@@ -111,9 +100,9 @@ const paybackText = (price: number, month: number) => {
         ))}
 
         <!-- Ціну людина не вводить: вона показана текстом, а скрипт бере її
-             з data-roi-price для окупності -->
-        <div class="roi__price" data-roi-price={botPrice}>
-          <p class="roi__price-value">Бот: приблизно {fmt.format(botPrice)}&nbsp;грн</p>
+             з data-roi-price секції для окупності -->
+        <div class="roi__price">
+          <p class="roi__price-value">{Product}: приблизно {fmt.format(price)}&nbsp;грн</p>
           <p class="roi__price-note">
             Це орієнтовна ціна. Точна залежить від того, що потрібно саме вам.
           </p>
@@ -125,18 +114,14 @@ const paybackText = (price: number, month: number) => {
         <p class="roi__money">
           <span data-roi-out="money">≈ {fmt.format(monthly)}</span>&nbsp;грн
         </p>
-        <p class="roi__payback" data-roi-out="payback">{paybackText(botPrice, monthly)}</p>
+        <p class="roi__payback" data-roi-out="payback">{paybackText(monthly)}</p>
 
-        <p class="roi__cta-text">
-          Безкоштовна розмова на 15 хвилин. Розкажете на ній, що вам пишуть
-          найчастіше, і я скажу, чи окупиться бот саме у вас.
-        </p>
+        <p class="roi__cta-text">{config.ctaText}</p>
         <a href={CTA.anchor} class="btn btn--primary">{CTA.primary}</a>
 
         <p class="roi__note">
           Це приблизний розрахунок для орієнтиру, а не обіцянка результату.
-          Він виходить з того, що люди, яким ви не відповіли вчасно, купували б
-          так само часто, як ті, кому відповіли.
+          {config.assumption}
         </p>
       </div>
     </div>
@@ -255,6 +240,25 @@ const paybackText = (price: number, month: number) => {
     font-size: var(--fs-small);
   }
 
+  .roi__fixed {
+    display: flex;
+    align-items: baseline;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-field);
+    background: rgb(198 103 59 / 0.08);
+  }
+  .roi__fixed-value {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--terracotta-deep);
+    font-variant-numeric: tabular-nums;
+  }
+  .roi__fixed-note { color: var(--ink-soft); font-size: var(--fs-small); line-height: 1.5; }
+
   .roi__price {
     padding-top: 1.5rem;
     border-top: 1px solid var(--cream-dark);
@@ -361,13 +365,14 @@ const paybackText = (price: number, month: number) => {
     return 'тижнів';
   };
 
-  const paybackText = (price: number, month: number) => {
-    if (month <= 0) return 'З такими числами повз вас нічого не йде, і бот не окупиться.';
-      const weeks = price / (month / 30 * 7);
-    if (weeks <= 1) return 'Бот окупиться менше ніж за тиждень.';
-    if (weeks > 52) return 'Бот окупиться більше ніж за рік.';
+  const paybackText = (product: string, price: number, month: number) => {
+    const Product = product[0].toUpperCase() + product.slice(1);
+    if (month <= 0) return `З такими числами повз вас нічого не йде, і ${product} не окупиться.`;
+    const weeks = price / (month / 30 * 7);
+    if (weeks <= 1) return `${Product} окупиться менше ніж за тиждень.`;
+    if (weeks > 52) return `${Product} окупиться більше ніж за рік.`;
     const w = Math.ceil(weeks);
-    return `Бот окупиться приблизно за ${w} ${weeksWord(w)}.`;
+    return `${Product} окупиться приблизно за ${w} ${weeksWord(w)}.`;
   };
 
   const paybackShort = (price: number, month: number) => {
@@ -391,14 +396,16 @@ const paybackText = (price: number, month: number) => {
     const barPayback = root.querySelector<HTMLElement>('[data-roi-out="bar-payback"]')!;
     const form = root.querySelector<HTMLElement>('.roi__form')!;
     const result = root.querySelector<HTMLElement>('.roi__result')!;
-    const price = Number(root.querySelector<HTMLElement>('[data-roi-price]')!.dataset.roiPrice);
+    const product = root.dataset.roiProduct!;
+    const price = Number(root.dataset.roiPrice);
+    const perMonth = Number(root.dataset.roiPerMonth);
 
     // Порожнє чи від'ємне поле рахуємо як нуль, а відсотки не більше 100,
     // щоб результат не стрибав у безглузді числа, поки людина друкує
-    const read = (key: string) => {
-      let n = Number(inputs.get(key)!.value);
+    const read = (input: HTMLInputElement) => {
+      let n = Number(input.value);
       if (!Number.isFinite(n) || n < 0) n = 0;
-      if (key === 'missed' || key === 'conversion') n = Math.min(n, 100);
+      if (input.hasAttribute('data-roi-percent')) n = Math.min(n, 100) / 100;
       return n;
     };
 
@@ -410,11 +417,11 @@ const paybackText = (price: number, month: number) => {
 
     const update = () => {
       ranges.forEach(paintFill);
-      const month = Math.round(
-        read('messages') * 30 * (read('missed') / 100) * (read('conversion') / 100) * read('check'),
-      );
+      let month = perMonth;
+      inputs.forEach((input) => { month *= read(input); });
+      month = Math.round(month);
       money.textContent = `≈ ${fmt.format(month)}`;
-      payback.textContent = paybackText(price, month);
+      payback.textContent = paybackText(product, price, month);
       barMoney.textContent = `≈ ${fmt.format(month)} грн`;
       barPayback.textContent = paybackShort(price, month);
     };

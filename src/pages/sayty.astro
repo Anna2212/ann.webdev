@@ -3,6 +3,8 @@ import ServicesPage from '../components/ServicesPage.astro';
 import { SERVICES_SITES } from '../data/services';
 import { FAQ_ON_SERVICES } from '../data/faq';
 import { CASES } from '../data/cases';
+import RoiCalculator from '../components/RoiCalculator.astro';
+import { ROI_SITE } from '../data/roi';
 
 // Виміряний результат беремо з даних кейса MPORTO, як на головній
 const mporto = CASES.find((c) => c.slug === 'mporto');
@@ -48,4 +50,9 @@ const description =
       </p>
     </div>
   </Fragment>
+
+  <!-- Поля, ціна сайту й тексти калькулятора — у src/data/roi.ts.
+       Тут між напрямками і вартістю ще сім кроків, тому калькулятор
+       одразу перед вартістю, а фон кремовий: кроки над ним на світлому -->
+  <RoiCalculator slot="before-pricing" config={ROI_SITE} tone="cream" />
 </ServicesPage>
