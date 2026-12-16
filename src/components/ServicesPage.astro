@@ -5,13 +5,14 @@
  */
 import Base from '../layouts/Base.astro';
 import Form from './Form.astro';
+import ServiceCards from './ServiceCards.astro';
 import Photo from './Photo.astro';
 import Accordion from './Accordion.astro';
 import ChatDemo from './ChatDemo.astro';
 import KeyFigures from './KeyFigures.astro';
 import { CASES } from '../data/cases';
 import { CTA, SITE } from '../data/site';
-import { STEPS_FULL, PRICING_STEPS, TERMS } from '../data/services';
+import { STEPS_FULL, PRICING_STEPS, TERMS, type ServiceCard } from '../data/services';
 import type { FaqItem } from '../data/faq';
 
 interface Service {
@@ -40,6 +41,8 @@ interface Props {
   path: string;
   kicker: string;
   services: readonly Service[];
+  /** Короткі картки (заголовок, речення, кнопка «Хочу…») замість детальних карток services */
+  cards?: readonly ServiceCard[];
   faq: readonly FaqItem[];
   photo: { name: string; alt: string };
   /** Сім кроків процесу. Вони написані під сайти */
@@ -58,6 +61,7 @@ const {
   path,
   kicker,
   services,
+  cards,
   faq,
   photo,
   showProcess = true,
@@ -82,11 +86,15 @@ const ICONS: Record<string, string> = {
 
 const caseImage = (slug?: string) => CASES.find((c) => c.slug === slug)?.image;
 
-const schema = services.map((service) => ({
+const schemaItems = cards
+  ? cards.map((c) => ({ id: c.id, title: c.title, description: c.text }))
+  : services.map((s) => ({ id: s.id, title: s.title, description: s.result }));
+
+const schema = schemaItems.map((service) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: service.title,
-  description: service.result,
+  description: service.description,
   serviceType: service.title,
   url: `${SITE.url}${path}#${service.id}`,
   areaServed: { '@type': 'Country', name: 'Україна' },
@@ -146,6 +154,7 @@ const singleColumn = services.length === 1 && !showTermNote;
     <div class="container">
       <h2 class="reveal">{servicesHeading}</h2>
 
+      {cards ? <ServiceCards cards={cards} /> : (
       <div class:list={['grid stack-top', singleColumn ? 'grid--single' : 'grid--2']}>
         {
           services.map((service) => (
@@ -231,6 +240,7 @@ const singleColumn = services.length === 1 && !showTermNote;
         </div>
         )}
       </div>
+      )}
     </div>
   </section>
 

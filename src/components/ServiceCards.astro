@@ -1,0 +1,280 @@
+---
+/**
+ * Короткі картки послуг: іконка, заголовок, одне-два речення і кнопка «Хочу…».
+ * Кнопка веде до форми заявки (#zayavka). Якщо JavaScript працює, вона ще й
+ * розгортає в формі «Додати деталі» і пише в поле «Що за задача», яка
+ * послуга цікавить. Без JavaScript це просто посилання на форму.
+ *
+ * У кожній картці або шматок переписки (клієнт і бот бульбашками), або одна
+ * велика орієнтовна цифра з підписом. Порядок карток у даних підібраний так,
+ * щоб у три колонки й на телефоні однакові не стояли поруч. У дві колонки
+ * (планшет) кожен другий ряд міняємо місцями через CSS order, інакше вийшли б
+ * дві однакові колонки.
+ */
+import type { ServiceCard } from '../data/services';
+
+interface Props {
+  cards: readonly ServiceCard[];
+}
+
+const { cards } = Astro.props;
+
+/** Іконки в стилі решти сайту: тонка лінія, viewBox 24 */
+const ICONS: Record<string, string> = {
+  'direct-manager': 'M4 5h16v11H9l-5 4z M8.5 10.5h.01 M12 10.5h.01 M15.5 10.5h.01',
+  'content-factory': 'M4 20l4-1 10-10-3-3L5 16z M13.5 7.5l3 3 M4 20h16',
+  'booking-bot': 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M8 14h3',
+  leads: 'M4 5h16v4H4z M4 9v10h16V9 M9 13h6',
+  audit: 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13z M20 20l-4.8-4.8 M8 11l2 2 3.5-4',
+  'owner-assistant': 'M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z',
+  'team-bot': 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
+  'bot-support': 'M12 3l7 3v5c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V6z M9 12l2 2 4-4',
+  crm: 'M4 5h7v6H4z M13 5h7v4h-7z M4 13h7v6H4z M13 11h7v8h-7z',
+  'ads-analysis': 'M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5',
+};
+---
+
+<div class="cards-grid grid stack-top">
+  {
+    cards.map((card, i) => {
+      // Позиція картки в дві колонки: у непарних рядах (2-й, 4-й…) пара міняється місцями
+      const row = Math.floor(i / 2);
+      const order2 = row % 2 ? (i % 2 ? i - 1 : i + 1) : i;
+      return (
+      <article class={'card svc reveal' + (card.num ? ' svc--num' : '')} id={card.id} style={'--order2: ' + order2}>
+        <span class="svc__icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path
+              d={ICONS[card.id] ?? ICONS['direct-manager']}
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        {card.num && (
+          <p class="svc__num">
+            <span class="svc__num-value">{card.num.value}</span>
+            <span class="svc__num-label">{card.num.label}</span>
+          </p>
+        )}
+        <h3 class="svc__title">{card.title}</h3>
+        {card.chat && (
+          <div class="svc__chat" aria-hidden="true">
+            {card.chat.map((m) => (
+              <p class:list={['svc__bubble', m.from === 'b' ? 'svc__bubble--bot' : 'svc__bubble--client']}>
+                {m.text}
+              </p>
+            ))}
+          </div>
+        )}
+        <p class="svc__text">{card.text}</p>
+        <a class="btn btn--secondary btn--sm svc__btn" href="#zayavka" data-want={card.want}>
+          {card.cta}
+        </a>
+      </article>
+      );
+    })
+  }
+  {/* Десять карток у три колонки лишають два порожні місця в останньому
+      ряду. На широкому екрані їх займає ця картка, на вужчих її не видно */}
+  {cards.length % 3 === 1 && (
+    <aside class="svc-more reveal">
+      <p class="svc-more__title">Не знайшли своєї задачі?</p>
+      <p class="svc-more__text">
+        Розкажіть, що забирає у вас найбільше часу. Я підкажу, що з цього можна
+        автоматизувати, або чесно скажу, що поки не варто.
+      </p>
+      <a class="btn btn--primary btn--sm" href="#zayavka">Розповісти про задачу</a>
+    </aside>
+  )}
+</div>
+<p class="svc-num-note">
+  Цифри орієнтовні: скільки саме зекономите ви, залежить від вашого бізнесу.
+  Для бота можна порахувати в калькуляторі нижче.
+</p>
+
+
+<style>
+  .cards-grid {
+    grid-template-columns: 1fr;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .svc-more { display: none; }
+
+  @media (min-width: 1024px) {
+    .svc-more {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      border: 1px dashed var(--terracotta);
+      border-radius: var(--radius-card);
+    }
+  }
+
+  .svc-more__title { font-size: 1.375rem; font-weight: 700; margin: 0; }
+  .svc-more__text { color: var(--ink-soft); line-height: 1.65; margin: 0 0 0.5rem; max-width: 52ch; }
+
+  @media (min-width: 640px) {
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (min-width: 1024px) {
+    .cards-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .svc {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border-color: var(--cream-dark);
+    transition:
+      transform 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  .svc:hover {
+    transform: translateY(-4px);
+    border-color: var(--terracotta);
+    box-shadow: 0 18px 40px -22px rgb(168 82 44 / 0.45);
+  }
+
+  .svc__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--terracotta-deep);
+    margin-bottom: 1.25rem;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+
+  .svc:hover .svc__icon {
+    background: var(--terracotta);
+    color: var(--paper);
+  }
+
+  .svc__title {
+    font-size: 1.25rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .svc__text {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    margin: 0 0 1.5rem;
+  }
+
+  /* Кнопка притиснута донизу, щоб у ряду картки кнопки стояли на одній лінії */
+  .svc__btn {
+    margin-top: auto;
+    align-self: flex-start;
+  }
+
+  /* ---------- Переписка ---------- */
+
+  .svc__chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin: 0.5rem 0 1.25rem;
+    padding: 0.875rem;
+    border-radius: 16px;
+    background: var(--cream);
+  }
+
+  .svc__bubble {
+    margin: 0;
+    max-width: 85%;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    border-radius: 14px;
+  }
+
+  .svc__bubble--client {
+    align-self: flex-start;
+    background: var(--paper);
+    color: var(--ink);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 2px rgb(36 28 22 / 0.08);
+  }
+
+  .svc__bubble--bot {
+    align-self: flex-end;
+    background: var(--terracotta);
+    color: var(--paper);
+    border-bottom-right-radius: 4px;
+  }
+
+  .svc .svc__icon { width: 40px; height: 40px; border-radius: 12px; margin-bottom: 1rem; }
+
+  /* ---------- Велика цифра замість іконки ---------- */
+
+  .svc--num .svc__icon { display: none; }
+
+  .svc__num {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0 0 1.25rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+
+  .svc__num-value {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 4.5vw, 3.25rem);
+    line-height: 1;
+    color: var(--terracotta-deep);
+  }
+
+  .svc__num-label {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .svc-num-note {
+    margin: 1.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  /* Дві колонки: шахматний порядок, щоб однакові картки не стояли одна під одною */
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    .svc { order: var(--order2); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc,
+    .svc:hover { transition: none; transform: none; }
+  }
+</style>
+
+<script>
+  // Кнопка «Хочу…»: підказуємо у формі, яка послуга цікавить
+  document.querySelectorAll<HTMLAnchorElement>('a[data-want]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const form = document.querySelector<HTMLFormElement>('form[name="zayavka"]');
+      const task = form?.querySelector<HTMLTextAreaElement>('textarea[name="zadacha"]');
+      if (!form || !task) return;
+      const more = form.querySelector<HTMLDetailsElement>('details.form__more');
+      if (more) more.open = true;
+      const line = `Цікавить: ${link.dataset.want}`;
+      if (!task.value.includes(line)) task.value = task.value ? `${line}\n${task.value}` : line;
+    });
+  });
+</script>

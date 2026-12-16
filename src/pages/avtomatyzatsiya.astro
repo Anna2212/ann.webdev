@@ -1,13 +1,13 @@
 ---
 import ServicesPage from '../components/ServicesPage.astro';
-import { SERVICES_AUTOMATION } from '../data/services';
+import { SERVICES_AUTOMATION, AUTOMATION_CARDS } from '../data/services';
 import { FAQ_ON_AUTOMATION } from '../data/faq';
 import RoiCalculator from '../components/RoiCalculator.astro';
 import { ROI_BOT } from '../data/roi';
 
 const title = 'Боти для директу й Телеграму для бізнесу | Анна Медвідь';
 const description =
-  'Бот у директі відповідає клієнтам за 20 секунд, продає, приймає оплату і створює ТТН. Бот у Телеграмі — база знань для команди. Запуск за 5 днів – 2 тижні.';
+  'AI-менеджер у Direct, бот для запису, заявки без втрат, CRM і AI-помічник власника. Автоматизація для малого бізнесу простою мовою, під те, як ви вже працюєте.';
 ---
 
 <ServicesPage
@@ -16,12 +16,13 @@ const description =
   path="/avtomatyzatsiya"
   kicker="автоматизація"
   services={SERVICES_AUTOMATION}
+  cards={AUTOMATION_CARDS}
   faq={FAQ_ON_AUTOMATION}
   photo={{ name: 'phone-laptop', alt: 'Анна Медвідь з телефоном у руках за ноутбуком у кав’ярні' }}
   showProcess={false}
   showPriceExample={false}
   showTermNote={false}
-  servicesHeading="Що входить у роботу"
+  servicesHeading="Що можна автоматизувати"
   chat={{
     name: 'Бот у директі',
     status: 'відповідає за 20 секунд',
