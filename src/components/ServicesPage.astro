@@ -234,6 +234,10 @@ const singleColumn = services.length === 1 && !showTermNote;
     </div>
   </section>
 
+  <!-- Місце для блоку між напрямками і вартістю: людина вже знає, що
+       входить у роботу, і ще не дійшла до заявки (калькулятор на /avtomatyzatsiya) -->
+  <slot name="after-services" />
+
   {showProcess && (
   <>
   <!-- Процес -->

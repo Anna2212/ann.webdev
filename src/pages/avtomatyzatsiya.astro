@@ -2,6 +2,7 @@
 import ServicesPage from '../components/ServicesPage.astro';
 import { SERVICES_AUTOMATION } from '../data/services';
 import { FAQ_ON_AUTOMATION } from '../data/faq';
+import RoiCalculator from '../components/RoiCalculator.astro';
 
 const title = 'Боти для директу й Телеграму для бізнесу | Анна Медвідь';
 const description =
@@ -65,6 +66,9 @@ const description =
       </p>
     </div>
   </Fragment>
+
+  <!-- botPrice: орієнтовна вартість бота, показується текстом під полями -->
+  <RoiCalculator slot="after-services" botPrice={20000} />
 </ServicesPage>
 
 <style>
