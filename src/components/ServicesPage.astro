@@ -12,7 +12,7 @@ import ChatDemo from './ChatDemo.astro';
 import KeyFigures from './KeyFigures.astro';
 import { CASES } from '../data/cases';
 import { CTA, SITE } from '../data/site';
-import { STEPS_FULL, PRICING_STEPS, TERMS, type ServiceCard } from '../data/services';
+import { STEPS_FULL, PRICING_STEPS, TERMS, type ServiceCard, type SupportBlock } from '../data/services';
 import type { FaqItem } from '../data/faq';
 
 interface Service {
@@ -43,6 +43,8 @@ interface Props {
   services: readonly Service[];
   /** Короткі картки (заголовок, речення, кнопка «Хочу…») замість детальних карток services */
   cards?: readonly ServiceCard[];
+  /** Окремий блок під картками (супровід): у сітку не йде, в опис для Google йде */
+  support?: SupportBlock;
   faq: readonly FaqItem[];
   photo: { name: string; alt: string };
   /** Сім кроків процесу. Вони написані під сайти */
@@ -62,6 +64,7 @@ const {
   kicker,
   services,
   cards,
+  support,
   faq,
   photo,
   showProcess = true,
@@ -87,7 +90,7 @@ const ICONS: Record<string, string> = {
 const caseImage = (slug?: string) => CASES.find((c) => c.slug === slug)?.image;
 
 const schemaItems = cards
-  ? cards.map((c) => ({ id: c.id, title: c.title, description: c.text }))
+  ? [...cards, ...(support ? [support] : [])].map((c) => ({ id: c.id, title: c.title, description: c.text }))
   : services.map((s) => ({ id: s.id, title: s.title, description: s.result }));
 
 const schema = schemaItems.map((service) => ({
@@ -154,7 +157,7 @@ const singleColumn = services.length === 1 && !showTermNote;
     <div class="container">
       <h2 class="reveal">{servicesHeading}</h2>
 
-      {cards ? <ServiceCards cards={cards} /> : (
+      {cards ? <ServiceCards cards={cards} support={support} /> : (
       <div class:list={['grid stack-top', singleColumn ? 'grid--single' : 'grid--2']}>
         {
           services.map((service) => (

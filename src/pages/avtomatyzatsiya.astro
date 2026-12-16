@@ -1,13 +1,13 @@
 ---
 import ServicesPage from '../components/ServicesPage.astro';
-import { SERVICES_AUTOMATION, AUTOMATION_CARDS } from '../data/services';
+import { SERVICES_AUTOMATION, AUTOMATION_CARDS, AUTOMATION_SUPPORT } from '../data/services';
 import { FAQ_ON_AUTOMATION } from '../data/faq';
 import RoiCalculator from '../components/RoiCalculator.astro';
 import { ROI_BOT } from '../data/roi';
 
 const title = 'Боти для директу й Телеграму для бізнесу | Анна Медвідь';
 const description =
-  'AI-менеджер у Direct, бот для запису, заявки без втрат, CRM і AI-помічник власника. Автоматизація для малого бізнесу простою мовою, під те, як ви вже працюєте.';
+  'AI-менеджер у Direct, бот для запису, CRM і AI-помічник власника. Автоматизація для малого бізнесу простою мовою, під те, як ви вже працюєте.';
 ---
 
 <ServicesPage
@@ -17,6 +17,7 @@ const description =
   kicker="автоматизація"
   services={SERVICES_AUTOMATION}
   cards={AUTOMATION_CARDS}
+  support={AUTOMATION_SUPPORT}
   faq={FAQ_ON_AUTOMATION}
   photo={{ name: 'phone-laptop', alt: 'Анна Медвідь з телефоном у руках за ноутбуком у кав’ярні' }}
   showProcess={false}
