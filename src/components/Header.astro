@@ -3,6 +3,8 @@ import Logo from './Logo.astro';
 import { NAV, CTA } from '../data/site';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Пункт підсвічується і на вкладених сторінках: /blog/стаття, /keysy/кейс
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="header" id="site-header">
@@ -18,7 +20,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
             <li>
               <a
                 href={item.href}
-                class:list={['header__link', { 'is-current': path === item.href }]}
+                class:list={['header__link', { 'is-current': isCurrent(item.href) }]}
                 aria-current={path === item.href ? 'page' : undefined}
               >
                 {item.label}
@@ -112,6 +114,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     font-weight: 700;
     padding-block: 0.5rem;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
   }
 
   .header__link:hover {
@@ -216,6 +219,13 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     .header__mobile {
       display: none;
     }
+  }
+
+  /* Шість пунктів меню: на вужчих десктопах стискаємо проміжки,
+     щоб «Про мене» не переносилось на два рядки */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    .header__inner { gap: 1.25rem; }
+    .header__list { gap: 1.125rem; }
   }
 </style>
 

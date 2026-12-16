@@ -1,0 +1,96 @@
+---
+/**
+ * Смуга з ключовими цифрами: велике число, під ним коротке пояснення.
+ * Цифри тільки ті, що вже є в текстах сайту або в даних кейсів.
+ */
+interface Props {
+  items: readonly { value: string; label: string }[];
+  /** Дрібний підпис під смугою, наприклад джерело даних */
+  note?: string;
+  noteHref?: string;
+  noteLink?: string;
+}
+
+const { items, note, noteHref, noteLink } = Astro.props;
+---
+
+<div class="figures">
+  <dl class="figures__list reveal-group">
+    {
+      items.map((item) => (
+        <div class="figures__item">
+          <dt class="figures__value">{item.value}</dt>
+          <dd class="figures__label">{item.label}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  {
+    note && (
+      <p class="figures__note">
+        {note}
+        {noteHref && <> <a href={noteHref}>{noteLink}</a>.</>}
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .figures__list {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    background: var(--cream-dark);
+    border: 1px solid var(--cream-dark);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .figures__item {
+    background: var(--paper);
+    padding: 1.5rem 1.5rem 1.375rem;
+    position: relative;
+  }
+
+  /* Тонка теракотова риска над цифрою */
+  .figures__item::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--terracotta);
+    margin-bottom: 1rem;
+    transition: width 0.4s var(--ease);
+  }
+
+  .figures__item:hover::before { width: 56px; }
+
+  .figures__value {
+    font-weight: 900;
+    font-size: clamp(1.875rem, 1.3rem + 1.8vw, 2.5rem);
+    white-space: nowrap;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--terracotta-deep);
+  }
+
+  .figures__label {
+    margin: 0.5rem 0 0;
+    font-size: var(--fs-small);
+    color: var(--ink-soft);
+    line-height: 1.5;
+    max-width: 30ch;
+  }
+
+  .figures__note {
+    margin: 0.875rem 0 0;
+    font-size: var(--fs-small);
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 768px) {
+    .figures__list { grid-template-columns: repeat(3, 1fr); }
+    .figures__item { padding: 2rem; }
+  }
+</style>

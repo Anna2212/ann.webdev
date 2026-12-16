@@ -1,0 +1,248 @@
+---
+/**
+ * Живий фрагмент переписки поверх фото на першому екрані.
+ * Повідомлення з'являються по черзі чистим CSS, без JavaScript: кожен
+ * рядок «виростає» з нуля (grid-template-rows 0fr → 1fr), тож нові
+ * повідомлення підштовхують старі вгору, як у справжньому месенджері.
+ * Якщо задано windowHeight, вікно переписки фіксованої висоти і старі
+ * повідомлення йдуть за верхній край. При prefers-reduced-motion
+ * анімації немає, вікно розгортається на всю висоту й видно все одразу.
+ */
+interface Message {
+  from: 'client' | 'bot' | 'status';
+  text: string;
+  time?: string;
+  /** Рядки під текстом, наприклад поля заявки */
+  rows?: string[];
+}
+
+interface Props {
+  name: string;
+  status: string;
+  messages: Message[];
+  /** Мітка для читалок, бо сам блок декоративний */
+  label: string;
+  /** Висота вікна переписки в px, для довгих діалогів */
+  windowHeight?: number;
+}
+
+const { name, status, messages, label, windowHeight } = Astro.props;
+---
+
+<figure class="chat" aria-label={label}>
+  <figcaption class="chat__head">
+    <span class="chat__avatar" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <rect x="4" y="7" width="16" height="12" rx="4" stroke="currentColor" stroke-width="1.8" />
+        <path d="M12 3v4M9 12h.01M15 12h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </span>
+    <span class="chat__who">
+      <span class="chat__name">{name}</span>
+      <span class="chat__status">{status}</span>
+    </span>
+  </figcaption>
+
+  <ol
+    class:list={['chat__list', { 'chat__list--window': windowHeight }]}
+    style={windowHeight ? `--window-h:${windowHeight}px` : undefined}
+  >
+    {
+      messages.map((m, i) => (
+        <li class={`chat__item chat__item--${m.from}`} style={`--i:${i}`}>
+          <div class="chat__cell">
+            <div class={`chat__msg chat__msg--${m.from}`}>
+              <span class="chat__text">{m.text}</span>
+              {m.rows && (
+                <span class="chat__rows">
+                  {m.rows.map((r) => <span class="chat__row">{r}</span>)}
+                </span>
+              )}
+              {m.time && <span class="chat__time">{m.time}</span>}
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .chat {
+    margin: 0;
+    width: 100%;
+    background: rgb(251 248 243 / 0.96);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--cream-dark);
+    border-radius: 18px;
+    box-shadow:
+      0 1px 2px rgb(36 28 22 / 0.06),
+      0 18px 40px -12px rgb(36 28 22 / 0.28);
+    padding: 0.625rem 0.75rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    animation: chat-in 0.6s var(--ease) 0.3s both;
+  }
+
+  .chat__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+
+  .chat__avatar {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--terracotta);
+    color: var(--paper);
+    flex: 0 0 auto;
+  }
+
+  .chat__who { display: flex; flex-direction: column; }
+  .chat__name { font-weight: 700; color: var(--ink); }
+
+  .chat__status {
+    font-size: 0.6875rem;
+    color: var(--sage);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .chat__status::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--sage);
+    animation: chat-pulse 2s ease-in-out infinite;
+  }
+
+  .chat__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Вікно фіксованої висоти: нові повідомлення внизу, старі йдуть угору */
+  .chat__list--window {
+    height: var(--window-h);
+    justify-content: flex-end;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.5rem);
+  }
+
+  /* Рядок виростає з нуля: так повідомлення не займає місця, доки не
+     з'явилось. По черзі: перше через секунду, далі кожні 1.6 с */
+  .chat__item {
+    display: grid;
+    grid-template-rows: 0fr;
+    flex: 0 0 auto;
+    animation: row-grow 0.4s var(--ease) both;
+    animation-delay: calc(0.9s + var(--i) * 1.6s);
+  }
+
+  .chat__cell {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat__item--client .chat__cell { align-items: flex-start; }
+  .chat__item--bot .chat__cell { align-items: flex-end; }
+  .chat__item--status .chat__cell { align-items: center; }
+
+  .chat__msg {
+    position: relative;
+    max-width: 86%;
+    margin-top: 0.375rem;
+    padding: 0.375rem 0.625rem 1rem;
+    border-radius: 12px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    animation: msg-in 0.45s var(--ease) both;
+    animation-delay: calc(1s + var(--i) * 1.6s);
+  }
+
+  .chat__item:first-child .chat__msg { margin-top: 0; }
+
+  .chat__msg--client {
+    background: var(--cream);
+    border-bottom-left-radius: 4px;
+  }
+
+  .chat__msg--bot {
+    /* Глибша теракота: світлий текст на базовій дає контраст лише 3.7 */
+    background: var(--terracotta-deep);
+    color: var(--paper);
+    border-bottom-right-radius: 4px;
+  }
+
+  .chat__msg--status {
+    max-width: 100%;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: rgb(110 113 84 / 0.14);
+    color: #3F4230;
+    font-weight: 700;
+    font-size: 0.6875rem;
+  }
+
+  .chat__rows {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0.25rem;
+    opacity: 0.92;
+  }
+
+  .chat__time {
+    position: absolute;
+    right: 0.625rem;
+    bottom: 0.25rem;
+    font-size: 0.625rem;
+    opacity: 1;
+  }
+
+  /* Глобальне правило лише скорочує тривалість, а затримки лишаються.
+     Тут вимикаємо анімацію повністю, щоб усе було видно одразу */
+  @media (prefers-reduced-motion: reduce) {
+    .chat,
+    .chat__item,
+    .chat__msg,
+    .chat__status::before {
+      animation: none !important;
+    }
+    .chat__item { grid-template-rows: 1fr; }
+    .chat__list--window { height: auto; mask-image: none; -webkit-mask-image: none; }
+  }
+
+  @keyframes chat-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes row-grow {
+    from { grid-template-rows: 0fr; }
+    to { grid-template-rows: 1fr; }
+  }
+
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+
+  @keyframes chat-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+</style>

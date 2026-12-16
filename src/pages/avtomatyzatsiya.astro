@@ -1,0 +1,76 @@
+---
+import ServicesPage from '../components/ServicesPage.astro';
+import { SERVICES_AUTOMATION } from '../data/services';
+import { FAQ_ON_AUTOMATION } from '../data/faq';
+
+const title = 'Боти для директу й Телеграму для бізнесу | Анна Медвідь';
+const description =
+  'Бот у директі відповідає клієнтам за 20 секунд, продає, приймає оплату і створює ТТН. Бот у Телеграмі — база знань для команди. Запуск за 5 днів – 2 тижні.';
+---
+
+<ServicesPage
+  title={title}
+  description={description}
+  path="/avtomatyzatsiya"
+  kicker="автоматизація"
+  services={SERVICES_AUTOMATION}
+  faq={FAQ_ON_AUTOMATION}
+  photo={{ name: 'phone-laptop', alt: 'Анна Медвідь з телефоном у руках за ноутбуком у кав’ярні' }}
+  showProcess={false}
+  showPriceExample={false}
+  showTermNote={false}
+  servicesHeading="Що входить у роботу"
+  chat={{
+    name: 'Бот у директі',
+    status: 'відповідає за 20 секунд',
+    label: 'Приклад переписки бота з клієнткою в директі вночі: бот уточнює, радить крем, відповідає про доставку, надсилає посилання на оплату, отримує оплату і створює ТТН',
+    windowHeight: 190,
+    messages: [
+      { from: 'client', text: 'Доброго вечора! Порадьте крем для сухої шкіри', time: '23:41' },
+      { from: 'bot', text: 'Доброго вечора! Залюбки підберу. Шкіра суха постійно чи стягує здебільшого взимку?', time: '23:41' },
+      { from: 'client', text: 'Взимку дуже стягує і лущиться', time: '23:42' },
+      { from: 'bot', text: 'Тоді раджу крем з керамідами, 50 мл — 420 грн. Відновлює захисний бар’єр шкіри і не лишає жирного блиску', time: '23:42' },
+      { from: 'client', text: 'А доставка коли?', time: '23:43' },
+      { from: 'bot', text: 'Новою поштою, відправимо завтра. Оформити замовлення?', time: '23:43' },
+      { from: 'client', text: 'Так, оформлюйте', time: '23:43' },
+      { from: 'bot', text: 'Готово! Ось посилання на оплату:', rows: ['Оплатити 420 грн →'], time: '23:43' },
+      { from: 'status', text: 'Оплату отримано' },
+      { from: 'status', text: 'ТТН створено: 20451287364519' },
+    ],
+  }}
+  figures={{
+    items: [
+      { value: '20 с', label: 'відповідь клієнту в директі, навіть уночі' },
+      { value: '5 днів – 2 тижні', label: 'від старту до запуску бота' },
+      { value: '1 місце', label: 'для всіх робочих інструкцій команди' },
+    ],
+  }}
+>
+  <Fragment slot="intro">
+    <h1 class="intro__title intro__title--compact">
+      Бот, що продає в&nbsp;директі, <span class="accent">поки ви спите</span>
+    </h1>
+    <div class="prose intro__text">
+      <p>
+        Відповідає клієнтам за 20 секунд, а зранку віддає вам оплачені
+        замовлення.
+      </p>
+      <p>
+        Запускаю за 5 днів – 2 тижні. Бот у директі продає, приймає оплату і
+        створює ТТН, а бот у Телеграмі відповідає вашій команді на робочі
+        питання замість вас.
+      </p>
+      <p>
+        Потрібен сайт? Усе про сайти на сторінці <a href="/sayty">Сайти</a>.
+      </p>
+    </div>
+  </Fragment>
+</ServicesPage>
+
+<style>
+  /* Заголовок цієї сторінки довший за інші, тому на щабель менший
+     за стандартний h1 (2.25–3.75rem) */
+  .intro__title--compact {
+    font-size: clamp(2rem, 1.3rem + 3vw, 3rem);
+  }
+</style>

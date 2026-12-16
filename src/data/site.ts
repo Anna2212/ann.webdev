@@ -35,8 +35,10 @@ export const CONTACTS = {
 } as const;
 
 export const NAV = [
-  { label: 'Послуги', href: '/poslugy' },
+  { label: 'Сайти', href: '/sayty' },
+  { label: 'Автоматизація', href: '/avtomatyzatsiya' },
   { label: 'Кейси', href: '/keysy' },
+  { label: 'Блог', href: '/blog' },
   { label: 'Про мене', href: '/pro-mene' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Контакти', href: '/kontakty' },
@@ -59,7 +61,7 @@ export const BOT_URL = 'https://t.me/annwebdev_bot?start=site';
 
 /** Текст головної дії — однаковий скрізь, крім шапки */
 export const CTA = {
-  primary: 'Подивитись мою сторінку безкоштовно',
-  short: 'Безкоштовний погляд',
+  primary: 'Зв’язатися',
+  short: 'Зв’язатися',
   anchor: '#zayavka',
 } as const;

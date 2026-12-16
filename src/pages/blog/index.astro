@@ -1,0 +1,163 @@
+---
+import Base from '../../layouts/Base.astro';
+import Form from '../../components/Form.astro';
+import { SITE, CONTACTS } from '../../data/site';
+import { getPosts, formatDate, isoDate } from '../../lib/blog';
+
+const posts = await getPosts();
+
+const title = 'Блог про сайти й автоматизацію для бізнесу | Анна Медвідь';
+const description =
+  'Статті Анни Медвідь про сайти, які приводять заявки, SEO і чат-боти для малого та середнього бізнесу.';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Блог Анни Медвідь',
+  url: `${SITE.url}/blog`,
+  inLanguage: 'uk',
+  author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+  blogPost: posts
+    .filter((p) => !p.data.draft)
+    .map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.data.title,
+      url: `${SITE.url}/blog/${p.id}`,
+      datePublished: isoDate(p.data.date),
+    })),
+};
+---
+
+<Base title={title} description={description} path="/blog" schema={schema}>
+  <section class="section section--paper section--hero">
+    <div class="container">
+      <p class="kicker kicker--line">блог</p>
+      <h1 class="blog__title">Статті <span class="accent">про сайти й ботів</span></h1>
+
+      {
+        posts.length === 0 ? (
+          <p class="lead blog__empty">
+            Тут з’являться статті. Поки перша готується, коротко й по ділу пишу в{' '}
+            <a href={CONTACTS.channel.href} target="_blank" rel="noopener">Telegram-каналі</a>.
+          </p>
+        ) : (
+          <ul class="posts reveal-group">
+            {posts.map((post) => (
+              <li class="post card">
+                {post.data.cover && (
+                  <img
+                    class="post__cover"
+                    src={post.data.cover}
+                    alt={post.data.coverAlt ?? ''}
+                    width="1200"
+                    height="675"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <div class="post__body">
+                  <p class="post__meta">
+                    <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+                    {post.data.draft && <span class="post__draft">Чернетка, видно тільки локально</span>}
+                  </p>
+                  <h2 class="post__title">
+                    <a href={`/blog/${post.id}`} class="post__link">{post.data.title}</a>
+                  </h2>
+                  <p class="post__desc">{post.data.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+
+  <Form />
+</Base>
+
+<style>
+  .blog__title { margin-top: 1.25rem; }
+
+  .blog__empty {
+    margin-top: 1.5rem;
+    max-width: var(--line-max);
+    color: var(--ink-soft);
+  }
+
+  /* Посилання посеред тексту має відрізнятись не лише кольором */
+  .blog__empty a { text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .posts {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .post {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+
+  .post:hover { transform: translateY(-3px); border-color: var(--terracotta); }
+
+  .post__cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+
+  .post__body { padding: 1.25rem 1.25rem 1.5rem; }
+
+  .post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    align-items: center;
+    margin: 0;
+    font-size: var(--fs-small);
+    color: var(--ink-soft);
+  }
+
+  .post__draft {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background: var(--terracotta-deep);
+    color: var(--paper);
+  }
+
+  .post__title { font-size: 1.375rem; margin: 0.5rem 0 0; }
+
+  /* Уся картка клікабельна через ::after заголовка */
+  .post__link { color: inherit; }
+  .post__link::after { content: ''; position: absolute; inset: 0; }
+  .post__link:hover { text-decoration: none; }
+
+  .post__desc {
+    margin: 0.625rem 0 0;
+    color: var(--ink-soft);
+    font-size: var(--fs-small);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 768px) {
+    .posts { grid-template-columns: repeat(2, 1fr); }
+    .post__body { padding: 1.5rem 1.75rem 1.75rem; }
+  }
+
+  @media (min-width: 1100px) {
+    .posts { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post:hover { transform: none; }
+  }
+</style>

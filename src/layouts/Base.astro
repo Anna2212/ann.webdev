@@ -10,12 +10,14 @@ import { SITE, ALLOW_INDEXING } from '../data/site';
 interface Props {
   title: string;
   description: string;
-  /** Шлях без домену, наприклад '/poslugy' */
+  /** Шлях без домену, наприклад '/sayty' */
   path: string;
   ogImage?: string;
   /** Готовий об'єкт schema.org для цієї сторінки */
   schema?: Record<string, unknown> | Record<string, unknown>[];
   noindex?: boolean;
+  /** 'article' для статей блогу */
+  ogType?: 'website' | 'article';
 }
 
 const {
@@ -25,6 +27,7 @@ const {
   ogImage = '/og-default.png',
   schema,
   noindex = false,
+  ogType = 'website',
 } = Astro.props;
 
 const canonical = new URL(path, SITE.url).href;
@@ -47,7 +50,8 @@ const schemaList = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
       )
     }
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <slot name="head" />
     <meta property="og:locale" content="uk_UA" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={title} />

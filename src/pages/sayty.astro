@@ -1,0 +1,51 @@
+---
+import ServicesPage from '../components/ServicesPage.astro';
+import { SERVICES_SITES } from '../data/services';
+import { FAQ_ON_SERVICES } from '../data/faq';
+import { CASES } from '../data/cases';
+
+// Виміряний результат беремо з даних кейса MPORTO, як на головній
+const mporto = CASES.find((c) => c.slug === 'mporto');
+const place = mporto?.numbers?.find((n) => n.value.includes('місце'));
+const proof = [...(mporto?.proof ?? []), ...(place ? [place] : [])];
+
+const title = 'Сайти для бізнесу: лендінги, SEO, магазини | Анна Медвідь';
+const description =
+  'Конверсійні лендінги, багатосторінкові сайти з SEO, інтернет-магазини на no-code, супровід після запуску і технічний розбір сайту, який уже є. Аналіз ніші, структура, тексти. Передоплата 50%.';
+---
+
+<ServicesPage
+  title={title}
+  description={description}
+  path="/sayty"
+  kicker="сайти"
+  services={SERVICES_SITES}
+  faq={FAQ_ON_SERVICES}
+  photo={{ name: 'stairs-park', alt: 'Анна Медвідь на кам’яних сходах у парку' }}
+  figures={proof.length ? {
+    items: proof,
+    note: 'Результати кейсу',
+    noteHref: '/keysy/mporto',
+    noteLink: 'MPORTO',
+  } : undefined}
+>
+  <Fragment slot="intro">
+    <h1 class="intro__title">Що я роблю і <span class="accent">як це влаштовано</span></h1>
+    <div class="prose intro__text">
+      <p>
+        Інструмент обираю під задачу, а не навпаки. Десь швидше й дешевше
+        зібрати на конструкторі, десь без коду не обійтись — я вмію обидва
+        варіанти, тому не змушую вас підлаштовувати задачу під платформу.
+      </p>
+      <p>
+        Але головне не в інструменті. Головне в тому, що робиться до нього:
+        аналіз ніші, структура сторінки і тексти, написані під цю структуру.
+        Саме ця частина визначає, чи буде сайт приносити заявки.
+      </p>
+      <p>
+        Потрібен бот, а не сайт? Він на окремій сторінці:
+        <a href="/avtomatyzatsiya">Telegram-бот і автоматизація</a>.
+      </p>
+    </div>
+  </Fragment>
+</ServicesPage>

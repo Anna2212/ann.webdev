@@ -5,6 +5,7 @@ import CaseCard from '../components/CaseCard.astro';
 import Photo from '../components/Photo.astro';
 import LeadMagnet from '../components/LeadMagnet.astro';
 import Testimonials from '../components/Testimonials.astro';
+import ChatDemo from '../components/ChatDemo.astro';
 import { CTA, SITE, CONTACTS } from '../data/site';
 import { PAINS, SERVICES, STEPS, FACTS } from '../data/home';
 import { CASES, FEATURED_CASES } from '../data/cases';
@@ -93,13 +94,33 @@ const schema = [
         </div>
       </div>
 
-      <div class="hero__media framed">
-        <Photo
-          name="desk-phone"
-          alt="Анна Медвідь за робочим столом: ноутбук зі стікерами й телефон у руках"
-          priority={true}
-          sizes="(min-width: 900px) 42vw, 100vw"
-        />
+      <div class="hero__media">
+        <div class="framed">
+          <Photo
+            name="desk-phone"
+            alt="Анна Медвідь за робочим столом: ноутбук зі стікерами й телефон у руках"
+            priority={true}
+            sizes="(min-width: 900px) 42vw, 100vw"
+          />
+        </div>
+        <!-- Так виглядає заявка, яка з форми сайту приходить у Telegram
+             і записується в таблицю -->
+        <div class="hero__chat">
+          <ChatDemo
+            name="Заявки з сайту"
+            status="онлайн"
+            label="Приклад: нова заявка з форми сайту приходить у Telegram і записується в таблицю"
+            messages={[
+              {
+                from: 'bot',
+                text: 'Нова заявка з сайту',
+                rows: ['Ім’я: Олена', 'Задача: сайт для студії манікюру', 'Куди відповісти: Telegram'],
+                time: '21:14',
+              },
+              { from: 'status', text: 'Записано в Google Таблицю' },
+            ]}
+          />
+        </div>
       </div>
     </div>
   </section>
@@ -161,7 +182,7 @@ const schema = [
           {CTA.primary}
         </a>
         <p class="center-actions__note">
-          <a href="/poslugy">Докладніше про послуги і умови</a>
+          <a href="/sayty">Докладніше про сайти</a> · <a href="/avtomatyzatsiya">про ботів і автоматизацію</a>
         </p>
       </div>
     </div>
@@ -195,7 +216,7 @@ const schema = [
         </ol>
 
         <p class="stack-sm">
-          <a href="/poslugy">Усі сім кроків — на сторінці послуг</a>
+          <a href="/sayty">Усі сім кроків — на сторінці про сайти</a>
         </p>
       </div>
 
@@ -390,6 +411,34 @@ const schema = [
     margin-top: 1.5rem;
   }
 
+  .hero__media { position: relative; }
+
+  .hero__chat {
+    position: absolute;
+    z-index: 1;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    width: min(240px, calc(100% - 1.5rem));
+  }
+
+  /* Картки послуг на головній відгукуються на наведення */
+  .card {
+    transition:
+      transform 0.3s var(--ease),
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  .grid--2 > .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--terracotta);
+    box-shadow: 0 18px 40px -22px rgb(168 82 44 / 0.45);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grid--2 > .card:hover { transform: none; }
+  }
+
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
@@ -565,6 +614,11 @@ const schema = [
     .hero {
       grid-template-columns: 1.15fr 0.85fr;
       gap: 3.5rem;
+    }
+    .hero__chat {
+      left: -2.5rem;
+      bottom: 1.5rem;
+      width: 260px;
     }
     .process {
       grid-template-columns: 1.25fr 0.75fr;
