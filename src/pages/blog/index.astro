@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Form from '../../components/Form.astro';
 import { SITE, CONTACTS } from '../../data/site';
-import { getPosts, formatDate, isoDate } from '../../lib/blog';
+import { getPosts, formatDate, isoDate, isScheduled } from '../../lib/blog';
 
 const posts = await getPosts();
 
@@ -18,7 +18,7 @@ const schema = {
   inLanguage: 'uk',
   author: { '@type': 'Person', name: SITE.name, url: SITE.url },
   blogPost: posts
-    .filter((p) => !p.data.draft)
+    .filter((p) => !p.data.draft && !isScheduled(p))
     .map((p) => ({
       '@type': 'BlogPosting',
       headline: p.data.title,
@@ -49,8 +49,8 @@ const schema = {
                     class="post__cover"
                     src={post.data.cover}
                     alt={post.data.coverAlt ?? ''}
-                    width="1200"
-                    height="675"
+                    width="1440"
+                    height="810"
                     loading="lazy"
                     decoding="async"
                   />
@@ -59,6 +59,7 @@ const schema = {
                   <p class="post__meta">
                     <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
                     {post.data.draft && <span class="post__draft">Чернетка, видно тільки локально</span>}
+                    {!post.data.draft && isScheduled(post) && <span class="post__draft">Заплановано, вийде {formatDate(post.data.date)}</span>}
                   </p>
                   <h2 class="post__title">
                     <a href={`/blog/${post.id}`} class="post__link">{post.data.title}</a>
@@ -108,9 +109,12 @@ const schema = {
   .post:hover { transform: translateY(-3px); border-color: var(--terracotta); }
 
   .post__cover {
+    display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
+    /* Обкладинки на кремовому фоні, як і картка: лінія відділяє їх від тексту */
+    border-bottom: 1px solid var(--cream-dark);
   }
 
   .post__body { padding: 1.25rem 1.25rem 1.5rem; }
